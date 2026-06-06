@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងសិស្ស</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 p-8">
+
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">📋 ប្រព័ន្ធគ្រប់គ្រងសិស្សានុសិស្ស</h2>
+        
+        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+            <h3 class="text-lg font-semibold mb-3">បន្ថែមសិស្សថ្មី</h3>
+            <div class="flex flex-wrap gap-4">
+                <input type="text" id="sName" placeholder="ឈ្មោះសិស្ស" class="border p-2 rounded flex-1">
+                <select id="sGender" class="border p-2 rounded">
+                    <option value="ប្រុស">ប្រុស</option>
+                    <option value="ស្រី">ស្រី</option>
+                </select>
+                <input type="text" id="sClass" placeholder="ថ្នាក់រៀន" class="border p-2 rounded w-32">
+                <button onclick="addStudent()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">រក្សាទុក</button>
+            </div>
+        </div>
+
+        <table class="w-full border-collapse">
+            <thead>
+                <tr class="bg-blue-500 text-white">
+                    <th class="p-2 border text-left">ល.រ</th>
+                    <th class="p-2 border text-left">ឈ្មោះ</th>
+                    <th class="p-2 border text-left">ភេទ</th>
+                    <th class="p-2 border text-left">ថ្នាក់</th>
+                    <th class="p-2 border text-center">សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+
+
+    <script>
+        // ១. បង្កើតកន្លែងផ្ទុកទិន្នន័យ (ហៅថា Array)
+        let studentList = JSON.parse(localStorage.getItem("students")) || [];
+
+        // ២. មុខងារសម្រាប់បន្ថែមសិស្សថ្មី ពេលចុចប៊ូតុង "រក្សាទុក"
+        function addStudent() {
+            let name = document.getElementById("sName").value;
+            let gender = document.getElementById("sGender").value;
+            let sClass = document.getElementById("sClass").value;
+
+            // ប្រសិនបើមិនទាន់បំពេញឈ្មោះ ឬថ្នាក់ទេ មិនឱ្យរក្សាទុកឡើយ
+            if (name == "" || sClass == "") {
+                alert("សូមបំពេញព័ត៌មានឱ្យបានគ្រប់គ្រាន់!");
+                return;
+            }
+
+            // បង្កើតកញ្ចប់ទិន្នន័យសិស្សម្នាក់
+            let newStudent = { name: name, gender: gender, class: sClass };
+            
+            // រុញទិន្នន័យចូលទៅក្នុង Array
+            studentList.push(newStudent);
+            
+            // រក្សាទុកចូលក្នុងម៉ាស៊ីន (Local Storage) កុំឱ្យបាត់ពេលកុំព្យូទ័ររលត់
+            localStorage.setItem("students", JSON.stringify(studentList));
+
+            // សម្អាតប្រឡោះវាយអក្សរឱ្យទំនេរវិញ
+            document.getElementById("sName").value = "";
+            document.getElementById("sClass").value = "";
+
+            // ហៅមុខងារបង្ហាញទិន្នន័យទៅលើតារាងឡើងវិញ
+            showData();
+        }
+
+        // ៣. មុខងារសម្រាប់ទាញទិន្នន័យទៅបង្ហាញលើតារាង HTML
+        function showData() {
+            let table = document.getElementById("tableBody");
+            table.innerHTML = ""; // លុបទិន្នន័យចាស់ចោលសិន កុំឱ្យជាន់គ្នា
+
+            // រត់ Loop ដើម្បីយកសិស្សម្នាក់ៗមកបង្កើតជាជួរដេក (Row) ក្នុងតារាង
+            studentList.forEach((student, index) => {
+                table.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-2 border">${index + 1}</td>
+                        <td class="p-2 border font-medium">${student.name}</td>
+                        <td class="p-2 border">${student.gender}</td>
+                        <td class="p-2 border">${student.class}</td>
+                        <td class="p-2 border text-center">
+                            <button onclick="deleteStudent(${index})" class="text-red-500 hover:underline">លុប</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ៤. មុខងារសម្រាប់លុបឈ្មោះសិស្ស
+        function deleteStudent(index) {
+            if (confirm("តើអ្នកពិតជាចង់លុបសិស្សនេះមែនទេ?")) {
+                studentList.splice(index, 1); // លុបចេញពី Array តាមលេខរៀង (Index)
+                localStorage.setItem("students", JSON.stringify(studentList)); // អាប់ដេតទិន្នន័យក្នុងម៉ាស៊ីន
+                showData(); // បង្ហាញតារាងឡើងវិញ
+            }
+        }
+
+        // ដំណើរការមុខងារបង្ហាញទិន្នន័យភ្លាមៗ ពេលបើក Web មកដំបូង
+        showData();
+    </script>
+
+</body>
+</html>
